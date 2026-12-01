@@ -1,0 +1,40 @@
+# The show on one machine: the app, plus Caddy in front for HTTPS.
+#
+#   1. Point a domain at this machine and open ports 80 and 443.
+#   2. Copy .env.example to .env; set ADMIN_PASSWORD and DOMAIN.
+#   3. docker compose up -d --build
+#
+# Caddy obtains and renews the certificate by itself. Pages and the realtime
+# channel share the one domain and port 443.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN in .env}/
+    volumes:
+      - show-data:/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  show-data:
+  caddy-data:
+  caddy-config:

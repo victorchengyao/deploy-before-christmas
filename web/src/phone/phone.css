@@ -1,0 +1,998 @@
+/*
+ * The phone page. One screen, one job, sized for a thumb.
+ * Sizes use vw with a vh limit so a short screen (WeChat's title bar, a small
+ * phone, landscape) shrinks the type before anything is cut off.
+ */
+
+:root {
+  --pad-top: max(18px, env(safe-area-inset-top));
+  --pad-bottom: max(18px, env(safe-area-inset-bottom));
+  --pad-x: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --team: var(--mist);
+  --team-ink: var(--night);
+  --team-glow: rgba(141, 156, 192, 0.14);
+}
+
+.team-red {
+  --team: var(--fail);
+  --team-ink: #fff;
+  --team-glow: rgba(255, 71, 87, 0.28);
+}
+
+.team-green {
+  --team: var(--pass);
+  --team-ink: var(--on-pass);
+  --team-glow: rgba(47, 224, 122, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--night);
+  color: var(--snow);
+  font-family: var(--sans);
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.app,
+.view {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* Under the lights nothing but the phone's own colour may show, not even during a fade. */
+.app.phase-lights {
+  background: #000;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  background: var(--night);
+  overflow: hidden;
+  animation: scene-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Every new scene arrives the same way, so the show feels like one piece. */
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+/* A glow in your team's colour rising from the bottom edge. */
+.aura {
+  background: radial-gradient(130% 58% at 50% 112%, var(--team-glow), rgba(6, 11, 26, 0) 72%) var(--night);
+}
+
+.center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.6vh;
+}
+
+h1 {
+  margin: 0;
+  font-size: min(11.5vw, 9vh);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.shout {
+  font-family: var(--shout);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+
+.shout span {
+  display: block;
+}
+
+p {
+  margin: 0;
+}
+
+.lead {
+  font-size: min(5.6vw, 4.2vh);
+  color: var(--mist);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.link {
+  margin-top: 4vh;
+  padding: 12px 16px;
+  color: var(--mist);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cursor {
+  animation: blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── corners ── */
+
+/* Only with ?debug in the address. */
+.diag {
+  position: fixed;
+  left: 10px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 10;
+  color: #7d8996;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.net {
+  position: fixed;
+  right: 10px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 10;
+  padding: 6px 11px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #d5ddee;
+  font-size: 11px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.splash p {
+  color: var(--mist);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* ── a lamp in your team's colour ── */
+
+.lamp {
+  display: block;
+  width: 15vw;
+  height: 15vw;
+  max-width: 11vh;
+  max-height: 11vh;
+  border-radius: 50%;
+  background: var(--team);
+  box-shadow:
+    inset 0 -1.2vw 2.4vw rgba(0, 0, 0, 0.22),
+    0 0 0 1.4vw var(--team-glow),
+    0 0 12vw var(--team);
+}
+
+.lamp.idle {
+  margin-bottom: 2.4vh;
+  animation: lamp 3.2s ease-in-out infinite;
+}
+
+@keyframes lamp {
+  50% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+}
+
+/* ── team pick ── */
+
+.pick {
+  gap: 14px;
+}
+
+.pick-title {
+  padding: 8px 0 4px;
+  text-align: center;
+  font-size: min(5.6vw, 4vh);
+  font-weight: 700;
+}
+
+.pick-btn {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 7vw 6vw;
+  border-radius: 30px;
+  overflow: hidden;
+  font-family: var(--shout);
+  font-weight: 900;
+  font-size: min(11vw, 8vh);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+  transition: transform 0.08s ease-out;
+}
+
+.pick-btn:active {
+  transform: scale(0.97);
+}
+
+.pick-btn.red {
+  background: linear-gradient(165deg, #ff5261, #cf1730);
+  color: #fff;
+}
+
+.pick-btn.green {
+  background: linear-gradient(165deg, #3fe889, #0ea44f);
+  color: var(--on-pass);
+}
+
+/* The light the button is lit by. */
+.pick-btn .lamp {
+  position: absolute;
+  right: -14%;
+  top: -34%;
+  width: 70%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  padding-bottom: 70%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 66%);
+  box-shadow: none;
+}
+
+.pick-btn span {
+  position: relative;
+}
+
+/* ── lobby ── */
+
+.team-name {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: min(4.4vw, 3.2vh);
+  color: var(--team);
+}
+
+/* ── tap zones (warm-up, charge) ── */
+
+.tapzone {
+  align-items: center;
+  justify-content: center;
+  gap: 3vh;
+  cursor: pointer;
+}
+
+.tap-word {
+  position: relative;
+  font-family: var(--shout);
+  font-weight: 900;
+  font-size: min(31vw, 24vh);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tap-word span {
+  display: block;
+}
+
+.tap-count {
+  position: relative;
+  min-height: 1.4em;
+  font-size: min(6vw, 4vh);
+  font-weight: 700;
+  color: var(--mist);
+  pointer-events: none;
+}
+
+/* A ring that keeps widening: the invitation to tap. */
+.warmup::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 76vw;
+  height: 76vw;
+  max-width: 60vh;
+  max-height: 60vh;
+  border-radius: 50%;
+  border: 1.2vw solid var(--team);
+  transform: translate(-50%, -50%);
+  animation: invite 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes invite {
+  from {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0.75;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 0;
+  }
+}
+
+.ripple {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0,
+    rgba(255, 255, 255, 0.45) 32%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  pointer-events: none;
+  animation: ripple 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(7);
+    opacity: 0;
+  }
+}
+
+/* ── vote ── */
+
+.vote {
+  gap: min(14px, 1.9vh);
+}
+
+.vote-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+}
+
+.progress {
+  display: flex;
+  gap: 9px;
+}
+
+.progress i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--rail);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.progress .fail {
+  background: var(--fail);
+  box-shadow: 0 0 12px var(--fail);
+}
+
+.progress .pass {
+  background: var(--pass);
+  box-shadow: 0 0 10px rgba(47, 224, 122, 0.7);
+}
+
+.status {
+  padding: 6px 10px 5px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  transition: background 0.3s, color 0.3s;
+}
+
+.status.fail {
+  background: var(--fail);
+  color: #fff;
+}
+
+.status.pass {
+  background: var(--pass);
+  color: var(--on-pass);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(255, 71, 87, 0.5);
+  border-radius: 12px;
+  background: #1c0914;
+  color: #ff97a0;
+  font-size: min(5vw, 3.4vh, 24px);
+  font-weight: 700;
+  line-height: 1.38;
+  word-break: break-word;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.error .ico {
+  margin-top: 0.17em;
+  color: var(--fail);
+}
+
+.vote.passed .error {
+  border-color: rgba(47, 224, 122, 0.5);
+  background: #06190f;
+  color: #93f1b9;
+}
+
+.vote.passed .error .ico {
+  color: var(--pass);
+}
+
+.options {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: min(12px, 1.7vh);
+  min-height: 0;
+}
+
+.option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 18px;
+  border: 2px solid var(--rail);
+  border-radius: 18px;
+  background: var(--dusk);
+  text-align: left;
+  font-size: min(5.8vw, 4.2vh, 30px);
+  font-weight: 700;
+  line-height: 1.15;
+  transition: transform 0.08s ease-out, border-color 0.12s, background 0.12s, opacity 0.25s;
+}
+
+.option b {
+  flex: none;
+  width: 2em;
+  height: 2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--rail);
+  font-size: 0.9em;
+  font-weight: 800;
+  transition: background 0.12s, color 0.12s;
+}
+
+.option > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.option em {
+  flex: none;
+  display: flex;
+  font-size: 1.15em;
+}
+
+.option:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.option.mine {
+  border-color: var(--snow);
+  background: #1a2748;
+}
+
+.option.mine b {
+  background: var(--snow);
+  color: var(--night);
+}
+
+.option.winner {
+  border-color: var(--pass);
+  background: rgba(47, 224, 122, 0.16);
+}
+
+.option.winner b {
+  background: var(--pass);
+  color: var(--on-pass);
+}
+
+.option.winner em {
+  color: var(--pass);
+}
+
+.option.lost {
+  opacity: 0.42;
+}
+
+.option.lost.mine {
+  opacity: 0.72;
+}
+
+.vote-foot {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.countdown {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--dusk);
+  overflow: hidden;
+  /* Keeps the rounded clip working on older iPhones while the bar inside moves. */
+  transform: translateZ(0);
+}
+
+/* Candy-cane stripes: a progress bar, and Christmas. */
+.countdown i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(135deg, var(--fail) 0 10px, #fff 10px 20px);
+}
+
+.verdict {
+  width: 100%;
+  text-align: center;
+  font-size: min(4.6vw, 19px);
+  color: var(--mist);
+}
+
+.verdict strong {
+  color: var(--pass);
+  font-weight: 800;
+}
+
+/* ── alarm ── */
+
+.alarm {
+  background: #3a0811;
+  color: #fff;
+  --bug-shell: #fff;
+  --bug-ink: #3a0811;
+  animation: alarm 0.5s steps(2, jump-none) 4;
+}
+
+@keyframes alarm {
+  50% {
+    background: var(--fail);
+  }
+}
+
+.warning {
+  font-size: min(4.4vw, 3.2vh);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  color: #ffb3ba;
+}
+
+.runner {
+  position: absolute;
+  left: 0;
+  top: 13%;
+  width: 22vw;
+  animation: run 2.4s linear 0.2s both;
+}
+
+@keyframes run {
+  0% {
+    transform: translate(-30vw, 0) rotate(100deg);
+  }
+  25% {
+    transform: translate(12vw, 5vh) rotate(72deg);
+  }
+  50% {
+    transform: translate(48vw, -1vh) rotate(112deg);
+  }
+  75% {
+    transform: translate(84vw, 5vh) rotate(76deg);
+  }
+  100% {
+    transform: translate(130vw, 0) rotate(96deg);
+  }
+}
+
+/* ── bug hunt ── */
+
+.alert {
+  background: #03050c;
+}
+
+.radar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72vw;
+  height: 72vw;
+  max-width: 62vh;
+  max-height: 62vh;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 71, 87, 0.55);
+  transform: translate(-50%, -50%);
+  animation: radar 2.4s ease-out infinite;
+}
+
+@keyframes radar {
+  from {
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.breathe {
+  position: relative;
+  color: #c5cfe6;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+}
+
+.bug-big {
+  width: min(42vw, 28vh);
+}
+
+/* No fade for this one: the bug is on your phone now. */
+.holding {
+  background: var(--fail);
+  color: #fff;
+  cursor: pointer;
+  animation: none;
+  --bug-shell: #fff;
+  --bug-ink: #56071a;
+}
+
+.holding h1 {
+  font-size: min(17.5vw, 12vh);
+}
+
+.shake {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4vh;
+  animation: shake 0.18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes shake {
+  0% { transform: translate(3px, -2px) rotate(-1.5deg); }
+  25% { transform: translate(-3px, 2px) rotate(1.5deg); }
+  50% { transform: translate(2px, 3px) rotate(-1deg); }
+  75% { transform: translate(-2px, -3px) rotate(1deg); }
+  100% { transform: translate(3px, -2px) rotate(-1.5deg); }
+}
+
+.phew,
+.safe {
+  background: #05170d;
+  color: var(--pass);
+  animation: none;
+}
+
+.phew h1,
+.safe h1 {
+  font-size: min(24vw, 16vh);
+}
+
+/* The bug you just threw, leaving. */
+.fling {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 28vw;
+  margin-left: -14vw;
+  animation: fling 0.7s cubic-bezier(0.3, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes fling {
+  from {
+    transform: translate(0, 0) rotate(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(62vw, -60vh) rotate(540deg) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.seal {
+  width: 26vw;
+  height: 26vw;
+  max-width: 18vh;
+  max-height: 18vh;
+  margin-bottom: 2vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.4vw solid var(--pass);
+  border-radius: 50%;
+  font-size: min(13vw, 9vh);
+  animation: seal 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes seal {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.caught {
+  background: var(--fail);
+  color: #fff;
+  --bug-shell: #fff;
+  --bug-ink: #56071a;
+  animation: caught 0.5s steps(2, jump-none) infinite;
+}
+
+@keyframes caught {
+  50% {
+    background: #8f1023;
+  }
+}
+
+.caught .bug-big {
+  width: min(32vw, 20vh);
+}
+
+.caught h1 {
+  font-size: min(13.6vw, 9.5vh);
+}
+
+.caught .lead {
+  color: #fff;
+  font-weight: 800;
+  font-size: min(8.4vw, 6vh);
+}
+
+/* ── lights ── */
+
+.black {
+  background: #000;
+  animation: none;
+}
+
+.glow {
+  animation: lights-on 0.7s ease-out both;
+}
+
+.glow.red {
+  background: #ff1f33;
+  color: #fff;
+}
+
+.glow.green {
+  background: #12e163;
+  color: #032410;
+}
+
+.breathe-glow {
+  animation: lights-on 0.7s ease-out both, glow 2.8s ease-in-out 0.7s infinite;
+}
+
+/* Already lit when the charging starts, so nothing fades. */
+.charge {
+  animation: none;
+}
+
+.charge .tap-word {
+  font-size: min(16.5vw, 12vh);
+}
+
+.charge .tap-count {
+  color: inherit;
+  opacity: 0.75;
+}
+
+@keyframes lights-on {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.68;
+  }
+}
+
+/* ── deployed: the only gold in the show ── */
+
+.deployed {
+  background: radial-gradient(95% 62% at 50% 36%, #73520a, #2e2004 58%, #140d02);
+  color: var(--gold);
+}
+
+/* The flash. */
+.deployed::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #fff3c4;
+  pointer-events: none;
+  animation: flash 1s ease-out forwards;
+}
+
+@keyframes flash {
+  to {
+    opacity: 0;
+  }
+}
+
+.topper {
+  position: relative;
+  margin-bottom: 1vh;
+  font-size: min(24vw, 15vh);
+  line-height: 1;
+  color: var(--gold);
+  filter: drop-shadow(0 0 6vw rgba(255, 200, 61, 0.8));
+  animation: topper 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) 0.25s both;
+}
+
+.topper .ico {
+  display: block;
+}
+
+@keyframes topper {
+  from {
+    transform: translateY(30vh) scale(0.3) rotate(-120deg);
+    opacity: 0;
+  }
+}
+
+.deployed .tag {
+  font-size: min(7.2vw, 5vh);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.deployed h1 {
+  font-size: min(12.2vw, 9vh);
+  color: #fff6d6;
+}
+
+.deployed .lead {
+  margin-top: 2vh;
+  color: #f1dc9a;
+}
+
+.deployed strong {
+  color: #fff;
+  font-weight: 800;
+}
+
+.confetti {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -6vh;
+  width: 2.6vw;
+  height: 4.6vw;
+  border-radius: 2px;
+  background: var(--gold);
+  opacity: 0;
+  animation: confetti linear forwards;
+}
+
+.confetti .k1 {
+  background: #fff6d6;
+}
+
+.confetti .k2 {
+  background: var(--fail);
+}
+
+.confetti .k3 {
+  background: var(--pass);
+}
+
+.confetti .k4 {
+  width: 2.4vw;
+  height: 2.4vw;
+  border-radius: 50%;
+  background: #ffe08a;
+}
+
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--drift), 114vh) rotate(var(--turn));
+  }
+}
+
+/* ── for people who asked their phone for less motion ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    animation: scene-fade 0.2s ease-out both;
+  }
+  .shake,
+  .caught,
+  .alarm,
+  .breathe,
+  .lamp.idle,
+  .radar,
+  .warmup::before,
+  .cursor,
+  .seal,
+  .topper {
+    animation: none;
+  }
+  .radar,
+  .warmup::before {
+    opacity: 0.35;
+  }
+  .breathe-glow {
+    animation: lights-on 0.7s ease-out both;
+  }
+  .runner,
+  .fling,
+  .confetti {
+    display: none;
+  }
+  .ripple {
+    animation-duration: 0.2s;
+  }
+}
+
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+}

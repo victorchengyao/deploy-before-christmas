@@ -1,0 +1,13 @@
+{
+	# HTTP/3 runs over UDP, which is often throttled on cross-border links.
+	# Browsers fall back by themselves, but only after a delay, so it is off.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$DOMAIN} {
+	# WebSocket upgrades and long-polling requests are passed through as they are.
+	# The app compresses its own pages, so nothing is re-encoded here.
+	reverse_proxy app:3000
+}

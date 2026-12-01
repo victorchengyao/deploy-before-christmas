@@ -1,0 +1,87 @@
+/*
+ * Fonts and colours shared by the three pages.
+ *
+ * Two voices. The machine speaks in monospace: error lines, statuses,
+ * counters. People are spoken to in the sans: instructions and buttons.
+ *
+ * Red is a failing build and Team Red, green is a passing build and
+ * Team Green. Gold appears once, when the show reaches DEPLOYED.
+ */
+
+@font-face {
+  font-family: 'Deploy Shout';
+  src: url('../fonts/deploy-sans-shout.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Deploy Sans';
+  src: url('../fonts/deploy-sans-text.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Deploy Mono';
+  src: url('../fonts/deploy-mono.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+}
+
+:root {
+  --night: #060b1a;
+  --dusk: #0e1730;
+  --rail: #26365c;
+  --snow: #f3f6fc;
+  --mist: #8d9cc0;
+
+  --fail: #ff4757;
+  --fail-deep: #a3142a;
+  --pass: #2fe07a;
+  --pass-deep: #0a8a44;
+  --on-pass: #04210f;
+
+  --gold: #ffc83d;
+
+  --shout: 'Deploy Shout', 'Arial Black', 'Helvetica Neue', system-ui, sans-serif;
+  --sans: 'Deploy Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Deploy Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* Inline icons sit on the text baseline and take the text colour. */
+.ico {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.12em;
+}
+
+/* The bug. Its colours are set by whoever places it. */
+.bug-art {
+  display: block;
+  overflow: visible;
+}
+
+.bug-art .shell {
+  fill: var(--bug-shell, #ff4757);
+}
+
+.bug-art .ink {
+  fill: var(--bug-ink, #1c0509);
+}
+
+.bug-art .legs {
+  fill: none;
+  stroke: var(--bug-ink, #1c0509);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.bug-art .eye {
+  fill: var(--bug-eye, #fff);
+}

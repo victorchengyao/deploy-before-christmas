@@ -1,0 +1,31 @@
+{
+  "name": "deploy-before-christmas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Audience phone interaction site for the skit 'Deploy Before Christmas'",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "node --watch --env-file-if-exists=.env server/index.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.ts",
+    "test": "node --test \"server/**/*.test.ts\" \"web/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "loadtest": "node scripts/loadtest.ts"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "preact": "^11.2.0",
+    "qrcode-generator": "^2.0.4",
+    "socket.io-client": "^4.8.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

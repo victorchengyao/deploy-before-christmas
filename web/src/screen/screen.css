@@ -1,0 +1,1270 @@
+/*
+ * The big screen. Read from twenty metres away: large type, strong contrast,
+ * one message per screen.
+ *
+ * Everything is laid out in rem, and 1rem is 1/96 of the width of a 16:9
+ * display (20px on a 1920-wide projector), so the whole picture scales with
+ * the screen. On a display that is wider than 16:9 the height sets the scale
+ * instead, so nothing falls off the bottom.
+ */
+:root {
+  font-size: min(calc(100vw / 96), calc(100vh / 54));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--snow);
+  font-family: var(--sans);
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+  cursor: none;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: 5rem;
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.red {
+  color: var(--fail);
+}
+
+.green {
+  color: var(--pass);
+}
+
+.boot {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: var(--mist);
+}
+
+.screen {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.4rem;
+  padding: 3.4rem 4.6rem;
+  background-color: var(--night);
+  transition: background-color 0.6s;
+}
+
+.screen.with-pipeline {
+  grid-template-columns: minmax(0, 1fr) 17rem;
+}
+
+/* The gold that arrives with DEPLOYED, and only then. */
+.screen::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(70% 95% at 30% 46%, #5e4409, #261b04 56%, #0d0902);
+  opacity: 0;
+  transition: opacity 1.4s;
+  pointer-events: none;
+}
+
+.phase-deployed::before {
+  opacity: 1;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.stage > section {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  animation: scene-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem);
+  }
+}
+
+/* ── corners: notes for whoever sets the screen up ── */
+
+.note,
+.net {
+  position: fixed;
+  bottom: 1.2rem;
+  z-index: 3;
+  padding: 0.5rem 1.1rem 0.4rem;
+  border: 1px solid var(--rail);
+  border-radius: 999px;
+  background: rgba(14, 23, 48, 0.92);
+  color: var(--mist);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.note {
+  left: 1.5rem;
+}
+
+.note.locked {
+  border-color: var(--fail);
+  color: #fff;
+}
+
+.net {
+  right: 1.5rem;
+  border-color: var(--fail);
+  color: #ffc4c9;
+}
+
+/* ── snow ── */
+
+.snow {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  color: var(--snow);
+  opacity: 0;
+  transition: opacity 1.2s, color 1.2s;
+  pointer-events: none;
+}
+
+.phase-lobby .snow,
+.phase-warmup .snow,
+.phase-interlude .snow,
+.phase-deployed .snow {
+  opacity: 1;
+}
+
+.phase-deployed .snow {
+  color: var(--gold);
+}
+
+.snow span {
+  position: absolute;
+  top: 0;
+  line-height: 1;
+  animation: snow linear infinite;
+}
+
+@keyframes snow {
+  from {
+    transform: translate(0, -6vh);
+  }
+  to {
+    transform: translate(var(--drift), 106vh);
+  }
+}
+
+.still .snow span {
+  animation-play-state: paused;
+}
+
+/* ── lobby ── */
+
+.lobby {
+  display: flex;
+  align-items: center;
+  gap: 5rem;
+}
+
+.qr-card {
+  flex: none;
+  height: 100%;
+  max-height: 45rem;
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  border-radius: 1.8rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5rem rgba(255, 255, 255, 0.08),
+    0 0 9rem rgba(141, 156, 192, 0.28);
+}
+
+.qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lobby-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+  min-width: 0;
+}
+
+.lobby h1 {
+  font-size: 4.7rem;
+}
+
+.url {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.6rem 1.4rem 0.5rem;
+  border: 2px solid var(--rail);
+  border-radius: 0.9rem;
+  background: var(--dusk);
+  font-size: 2.5rem;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.online {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4rem;
+  margin-top: 0.4rem;
+  font-size: 2.8rem;
+  color: var(--mist);
+}
+
+.online b {
+  display: inline-block;
+  color: var(--snow);
+  font-size: 6.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tug {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.tug-bar {
+  display: flex;
+  gap: 0.5rem;
+  height: 1.6rem;
+}
+
+.tug-bar i {
+  flex: 1 1 0;
+  min-width: 1.6rem;
+  border-radius: 0.8rem;
+  transition: flex-grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tug-bar .red {
+  background: var(--fail);
+  box-shadow: 0 0 2rem rgba(255, 71, 87, 0.5);
+}
+
+.tug-bar .green {
+  background: var(--pass);
+  box-shadow: 0 0 2rem rgba(47, 224, 122, 0.45);
+}
+
+.tug-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.tug-labels b {
+  display: inline-block;
+  margin: 0 0.25em;
+  font-size: 3rem;
+  font-weight: 800;
+}
+
+/* A number that just changed gives a small jump. */
+.pop {
+  animation: pop 0.35s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.3);
+  }
+}
+
+/* ── warm-up: a string of lights that answers the room ── */
+
+.warmup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.garland {
+  width: 100%;
+  max-width: 86rem;
+  margin-bottom: 1.4rem;
+  overflow: visible;
+}
+
+.wire {
+  fill: none;
+  stroke: #2c3b63;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.socket {
+  fill: #1c2747;
+}
+
+.glass {
+  transition: fill 0.3s;
+}
+
+.halo {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.bulb.red .glass {
+  fill: #56121d;
+}
+
+.bulb.green .glass {
+  fill: #0d4a28;
+}
+
+.bulb.snow .glass {
+  fill: #3a4668;
+}
+
+.bulb.on .glass,
+.bulb.on .halo {
+  transition: none;
+}
+
+.bulb.on .halo {
+  opacity: 1;
+}
+
+.bulb.on.red .glass {
+  fill: var(--fail);
+}
+
+.bulb.on.green .glass {
+  fill: var(--pass);
+}
+
+.bulb.on.snow .glass {
+  fill: #fff;
+}
+
+.halo-in {
+  stop-opacity: 0.7;
+}
+
+.halo-out {
+  stop-opacity: 0;
+}
+
+.halo-in.red,
+.halo-out.red {
+  stop-color: var(--fail);
+}
+
+.halo-in.green,
+.halo-out.green {
+  stop-color: var(--pass);
+}
+
+.halo-in.snow,
+.halo-out.snow {
+  stop-color: #dfe7fb;
+}
+
+.warmup h1 {
+  font-family: var(--shout);
+  font-weight: 900;
+  font-size: 8rem;
+}
+
+.tally {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2rem;
+  font-size: 2rem;
+  color: var(--mist);
+}
+
+.tally b {
+  font-size: 5rem;
+  font-weight: 800;
+  color: var(--snow);
+}
+
+/* ── build log (vote) ── */
+
+.build {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+  padding: 2.4rem 3rem 2.2rem;
+  border: 2px solid var(--rail);
+  border-radius: 1.6rem;
+  background: var(--dusk);
+  transition: border-color 0.5s;
+}
+
+.build.passed {
+  border-color: rgba(47, 224, 122, 0.6);
+}
+
+.build-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--mist);
+}
+
+.build-id {
+  display: flex;
+  gap: 2.4rem;
+}
+
+/* A new status flips into place, the way a split-flap board would. */
+.chip {
+  padding: 0.6rem 1.5rem 0.45rem;
+  border-radius: 0.6rem;
+  font-weight: 800;
+  font-size: 2.2rem;
+  letter-spacing: 0.1em;
+  animation: chip 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes chip {
+  from {
+    transform: perspective(40rem) rotateX(-90deg);
+  }
+}
+
+.chip.fail {
+  background: var(--fail);
+  color: #fff;
+}
+
+.chip.pass {
+  background: var(--pass);
+  color: var(--on-pass);
+  box-shadow: 0 0 3rem rgba(47, 224, 122, 0.5);
+}
+
+.err {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.3rem;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--fail);
+  transition: color 0.4s;
+}
+
+.err .ico {
+  margin-top: 0.07em;
+}
+
+.err.fixed {
+  color: var(--pass);
+}
+
+.bars {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  gap: 1.4rem;
+  transition: opacity 0.35s;
+}
+
+.bars b {
+  width: 5.4rem;
+  height: 5.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background: var(--rail);
+  font-size: 3rem;
+  font-weight: 800;
+  transition: background 0.3s, color 0.3s;
+}
+
+.track {
+  position: relative;
+  height: 5.4rem;
+  display: flex;
+  align-items: center;
+  border-radius: 1rem;
+  background: #0a1226;
+  overflow: hidden;
+}
+
+/* Votes still coming in: a striped bar, as on any build that is still running. */
+.track i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  min-width: 0.8rem;
+  border-radius: 1rem;
+  background: repeating-linear-gradient(135deg, #2b3d70 0 1.3rem, #354a85 1.3rem 2.6rem);
+  transition: width 0.25s ease-out, background 0.3s;
+}
+
+.opt {
+  position: relative;
+  padding: 0 1.6rem;
+  font-size: 3.2rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bars .n {
+  text-align: right;
+  font-size: 3.8rem;
+  font-weight: 800;
+}
+
+.bars .winner b {
+  background: var(--pass);
+  color: var(--on-pass);
+}
+
+.bars .winner .track {
+  box-shadow: inset 0 0 0 0.2rem var(--pass);
+}
+
+.bars .winner .track i {
+  background: #0d8d47;
+}
+
+.bars .winner .n {
+  color: var(--pass);
+}
+
+.bars .lost {
+  opacity: 0.32;
+}
+
+.build-foot {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  min-height: 6.4rem;
+  font-size: 1.8rem;
+  line-height: 1.3;
+  color: var(--mist);
+}
+
+.clock {
+  min-width: 2ch;
+  font-size: 6.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--snow);
+}
+
+.clock.hot {
+  color: var(--fail);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--snow);
+}
+
+.result.pass {
+  color: var(--pass);
+}
+
+/* ── pipeline: a string of lights, one lamp per bug ── */
+
+.pipeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pipeline h2 {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--mist);
+}
+
+.pipeline ol {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+
+/* The wire the lamps hang on. */
+.pipeline ol::before {
+  content: '';
+  position: absolute;
+  left: 3.1rem;
+  top: 7%;
+  bottom: 7%;
+  width: 0.36rem;
+  margin-left: -0.18rem;
+  border-radius: 1rem;
+  background: #2c3b63;
+}
+
+.pipeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.2rem minmax(0, 1fr);
+  column-gap: 1.3rem;
+  align-items: center;
+  color: var(--mist);
+  font-size: 1.4rem;
+  font-weight: 500;
+  transition: color 0.4s;
+}
+
+.pipeline .lamp {
+  grid-row: 1 / 3;
+  width: 6.2rem;
+  height: 6.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.36rem solid #2c3b63;
+  border-radius: 50%;
+  background: #111b38;
+  font-size: 3rem;
+  transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
+}
+
+.pipeline li span {
+  align-self: end;
+}
+
+.pipeline li b {
+  align-self: start;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.pipeline .fail {
+  color: var(--fail);
+}
+
+.pipeline .fail .lamp {
+  border-color: #ff8f99;
+  background: var(--fail);
+  color: #fff;
+  box-shadow: 0 0 3rem var(--fail);
+  animation: lamp-fail 1.2s ease-in-out infinite;
+}
+
+.pipeline .pass {
+  color: var(--pass);
+}
+
+.pipeline .pass .lamp {
+  border-color: #93f1b9;
+  background: var(--pass);
+  color: var(--on-pass);
+  box-shadow: 0 0 3.6rem rgba(47, 224, 122, 0.8);
+  animation: lamp-on 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes lamp-fail {
+  50% {
+    box-shadow: 0 0 0.8rem var(--fail);
+    opacity: 0.72;
+  }
+}
+
+@keyframes lamp-on {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+/* ── alarm ── */
+
+.phase-escape {
+  animation: alarm 0.5s steps(2, jump-none) infinite;
+}
+
+@keyframes alarm {
+  50% {
+    background-color: #520a15;
+  }
+}
+
+/* No fade for the alarm, and none for the finale: both have their own entrance.
+   (A scene that fades in would also trap the full-screen tape and confetti inside itself.) */
+.stage > .escape,
+.stage > .deployed {
+  animation: none;
+}
+
+.escape {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+/* Hazard tape, in candy-cane colours. */
+.tape {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 3.4rem;
+  background: repeating-linear-gradient(135deg, var(--fail) 0 2.4rem, #fff 2.4rem 4.8rem);
+  animation: tape 0.9s linear infinite;
+}
+
+.tape.top {
+  top: 0;
+}
+
+.tape.bottom {
+  bottom: 0;
+  animation-direction: reverse;
+}
+
+@keyframes tape {
+  to {
+    background-position-x: 6.788rem;
+  }
+}
+
+.warning {
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  color: var(--fail);
+}
+
+.escape h1 {
+  max-width: 62rem;
+  font-size: 7.2rem;
+}
+
+.escapee,
+.loose-bug {
+  --bug-shell: var(--fail);
+  --bug-ink: #fff;
+  --bug-eye: #101832;
+}
+
+.escapee {
+  position: fixed;
+  left: 0;
+  top: 8%;
+  width: 7.4rem;
+  filter: drop-shadow(0 0 1.6rem rgba(255, 71, 87, 0.9));
+  animation: scurry 3.4s linear infinite;
+}
+
+@keyframes scurry {
+  0% {
+    transform: translate(-12vw, 0) rotate(100deg);
+  }
+  25% {
+    transform: translate(18vw, 5vh) rotate(74deg);
+  }
+  50% {
+    transform: translate(48vw, -1vh) rotate(108deg);
+  }
+  75% {
+    transform: translate(78vw, 5vh) rotate(76deg);
+  }
+  100% {
+    transform: translate(112vw, 1vh) rotate(98deg);
+  }
+}
+
+/* ── bug hunt ── */
+
+.hunt {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+}
+
+.hunt-head {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+}
+
+.hunt-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.hunt-clock {
+  flex: none;
+  min-width: 15rem;
+  font-size: 12rem;
+  font-weight: 800;
+  line-height: 0.9;
+  text-align: center;
+  color: var(--snow);
+  transition: color 0.3s;
+}
+
+.hunt-clock.hot {
+  color: var(--fail);
+}
+
+.hunt.done .hunt-clock {
+  font-size: 9rem;
+  color: var(--pass);
+}
+
+.hunt-title h1 {
+  font-size: 5.6rem;
+}
+
+.passes {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  font-size: 2rem;
+  color: var(--mist);
+}
+
+.odo {
+  display: inline-flex;
+  font-size: 7rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--snow);
+}
+
+.odo-col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.odo-strip span {
+  height: 1em;
+  line-height: 1;
+}
+
+.seats {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  align-items: center;
+  justify-items: center;
+}
+
+.seat {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #1b2748;
+}
+
+.loose-bug {
+  position: absolute;
+  width: 6rem;
+  height: 6rem;
+  margin: -3rem 0 0 -3rem;
+  filter: drop-shadow(0 0 1.4rem rgba(255, 71, 87, 0.9));
+  transition: left 0.28s cubic-bezier(0.3, 1.4, 0.6, 1), top 0.28s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+
+.loose-bug > span {
+  display: block;
+  transition: transform 0.28s;
+}
+
+.hunt.done .loose-bug {
+  filter: grayscale(1) opacity(0.45);
+}
+
+/* ── interlude ── */
+
+.interlude {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.interlude h1 {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 5.6rem;
+  font-weight: 700;
+  color: var(--pass);
+}
+
+.caret {
+  width: 0.55em;
+  height: 1.1em;
+  background: var(--pass);
+  animation: blink 1.1s steps(2, jump-none) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── lights ── */
+
+.phase-lights:not(.sub-charge) {
+  background-color: #000;
+}
+
+.stage > .blackout {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 2rem;
+  letter-spacing: 0.3em;
+  animation: none;
+}
+
+.blackout.red {
+  color: #5a1016;
+}
+
+.blackout.green {
+  color: #0c4a26;
+}
+
+.charge,
+.deployed {
+  display: flex;
+  align-items: center;
+  gap: 5rem;
+}
+
+.tree {
+  position: relative;
+  flex: none;
+  width: 40rem;
+  height: 43rem;
+  margin: 2.4rem 0 0 3rem;
+}
+
+.dot {
+  position: absolute;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: -1.05rem 0 0 -1.05rem;
+  border-radius: 50%;
+  background: #131d3a;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.dot.on.red {
+  background: var(--fail);
+  box-shadow: 0 0 1.8rem var(--fail);
+}
+
+.dot.on.green {
+  background: var(--pass);
+  box-shadow: 0 0 1.8rem var(--pass);
+}
+
+.trunk {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4.4rem;
+  height: 2.4rem;
+  margin-left: -2.2rem;
+  border-radius: 0.5rem;
+  background: #131d3a;
+  transition: background 0.4s;
+}
+
+.trunk.on {
+  background: #2c3b63;
+}
+
+.star {
+  position: absolute;
+  left: 50%;
+  top: -5.6rem;
+  width: 7rem;
+  height: 7rem;
+  margin-left: -3.5rem;
+  font-size: 7rem;
+  line-height: 1;
+  color: #1b2748;
+  transform: scale(0.72);
+}
+
+.star .ico {
+  display: block;
+}
+
+/* The star climbs the tree it belongs on. */
+.star.on {
+  color: var(--gold);
+  transform: none;
+  filter: drop-shadow(0 0 2.4rem rgba(255, 200, 61, 0.9));
+  animation: star 1.9s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+
+@keyframes star {
+  0% {
+    transform: translateY(46rem) scale(0.3) rotate(-120deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(-0.8rem) scale(1.25) rotate(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.charge-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.pct {
+  font-size: 17rem;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.pct span {
+  margin-left: 0.08em;
+  font-size: 0.45em;
+  color: var(--mist);
+}
+
+.charge h1 {
+  font-family: var(--shout);
+  font-weight: 900;
+  font-size: 5.4rem;
+}
+
+.split {
+  display: flex;
+  gap: 2.6rem;
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+.split span::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── deployed ── */
+
+.deployed .dot.on {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.deployed .dot:nth-child(3n) {
+  animation-delay: -0.8s;
+}
+
+.deployed .dot:nth-child(3n + 1) {
+  animation-delay: -1.6s;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.deployed-tag {
+  font-size: 7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  text-shadow: 0 0 4rem rgba(255, 200, 61, 0.45);
+  animation: tag 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) 0.9s both;
+}
+
+@keyframes tag {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.deployed h1 {
+  font-size: 4.3rem;
+  color: #fff6d6;
+  animation: scene-in 0.8s ease-out 1.6s both;
+}
+
+.confetti {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -4rem;
+  width: 1rem;
+  height: 1.8rem;
+  border-radius: 0.2rem;
+  background: var(--gold);
+  opacity: 0;
+  animation: confetti linear forwards;
+}
+
+.confetti .k1 {
+  background: #fff6d6;
+}
+
+.confetti .k2 {
+  background: var(--fail);
+}
+
+.confetti .k3 {
+  background: var(--pass);
+}
+
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--drift), 118vh) rotate(var(--turn));
+  }
+}
+
+/* After the celebration, a still picture for the group photo. */
+.still .deployed .dot.on {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase-escape,
+  .tape,
+  .caret,
+  .pop,
+  .chip,
+  .pipeline .fail .lamp,
+  .pipeline .pass .lamp,
+  .deployed .dot.on,
+  .star.on,
+  .deployed-tag,
+  .deployed h1,
+  .stage > section {
+    animation: none;
+  }
+  .phase-escape {
+    background-color: #520a15;
+  }
+  .snow span {
+    animation-play-state: paused;
+  }
+  .escapee,
+  .confetti {
+    display: none;
+  }
+  .loose-bug,
+  .loose-bug > span,
+  .odo-strip {
+    transition-duration: 0.01s;
+  }
+}
